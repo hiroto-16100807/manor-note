@@ -1,0 +1,67 @@
+// Cache only the static application shell. Never cache private API responses.
+const prefix = "manor:" + self.registration.scope + ":";
+const version = prefix + "1797792501479";
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    caches
+      .open(version)
+      .then((c) =>
+        c.addAll([
+          "./",
+          "./config.js",
+          "./icon.svg",
+          "./apple-touch-icon.png",
+          "./icon-152.png",
+          "./icon-167.png",
+          "./icon-192.png",
+          "./icon-512.png",
+          "./manifest.webmanifest",
+        ]),
+      ),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      await Promise.all(
+        (await caches.keys())
+          .filter((k) => k.startsWith(prefix) && k !== version)
+          .map((k) => caches.delete(k)),
+      );
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  const r = event.request;
+  if (
+    r.method !== "GET" ||
+    !r.url.startsWith(self.registration.scope) ||
+    r.headers.has("Authorization")
+  )
+    return;
+  const rel = r.url.slice(self.registration.scope.length);
+  if (
+    !/^(?:assets\/|apple-touch-icon\.png$|icon[.-]|manifest\.|config\.js$|index\.html$|$)/.test(
+      rel,
+    )
+  )
+    return;
+  event.respondWith(
+    (async () => {
+      const c = await caches.open(version);
+      if (rel.startsWith("assets/") && !rel.startsWith("assets/maps/")) {
+        const match = await c.match(r);
+        if (match) return match;
+      }
+      try {
+        const response = await fetch(r);
+        if (response.ok && response.type === "basic" && !response.redirected)
+          await c.put(r, response.clone()).catch(() => {});
+        return response;
+      } catch (e) {
+        return (await c.match(r)) || Response.error();
+      }
+    })(),
+  );
+});
