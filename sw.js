@@ -1,6 +1,6 @@
 // Cache only the static application shell. Never cache private API responses.
 const prefix = "manor:" + self.registration.scope + ":";
-const version = prefix + "1797792501479";
+const version = prefix + "1797792501480";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) =>
       .then((c) =>
         c.addAll([
           "./",
-          "./config.js",
+          "./config.js?v=2",
           "./icon.svg",
           "./apple-touch-icon.png",
           "./icon-152.png",
