@@ -1,6 +1,6 @@
 // Cache only the static application shell. Never cache private API responses.
 const prefix = "manor:" + self.registration.scope + ":";
-const version = prefix + "1798034682145";
+const version = prefix + "1798035828792";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
