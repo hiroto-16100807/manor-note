@@ -1,6 +1,6 @@
 // Cache only the static application shell. Never cache private API responses.
 const prefix = "manor:" + self.registration.scope + ":";
-const version = prefix + "1797792501480";
+const version = prefix + "1798034682145";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
@@ -10,12 +10,12 @@ self.addEventListener("install", (event) =>
           "./",
           "./config.js?v=2",
           "./icon.svg",
-          "./apple-touch-icon.png",
-          "./icon-152.png",
-          "./icon-167.png",
-          "./icon-192.png",
-          "./icon-512.png",
-          "./manifest.webmanifest",
+          "./apple-touch-icon.png?v=6025",
+          "./icon-152.png?v=6025",
+          "./icon-167.png?v=6025",
+          "./icon-192.png?v=6025",
+          "./icon-512.png?v=6025",
+          "./manifest.webmanifest?v=6025",
         ]),
       ),
   ),
@@ -40,7 +40,7 @@ self.addEventListener("fetch", (event) => {
     r.headers.has("Authorization")
   )
     return;
-  const rel = r.url.slice(self.registration.scope.length);
+  const rel = r.url.slice(self.registration.scope.length).split("?")[0];
   if (
     !/^(?:assets\/|apple-touch-icon\.png$|icon[.-]|manifest\.|config\.js$|index\.html$|$)/.test(
       rel,
